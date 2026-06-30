@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NFBTM™ — No Friends But The Mountains</title>
+  <meta name="description" content="NFBTM™ — No Friends But The Mountains. Kurdish heritage streetwear. Local Iraqi delivery & FIB payments." />
+  <link rel="icon" href="/favicon.ico" />
+
+  <!-- Fonts: Cormorant Garamond (editorial serif) + Inter (UI sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind Play CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream:   { DEFAULT: '#F4F1EA', soft: '#E8E3D6', deep: '#D9D2C2' },
+            // Navy is the brand's dominant tone. earth/ink/clay are re-aliased to
+            // navy hues so existing utility classes inherit the navy theme.
+            navy:    { DEFAULT: '#1B2A4A', deep: '#10203B', mid: '#2E4470', light: '#5C6E92' },
+            earth:   { DEFAULT: '#1B2A4A', mid: '#3A4A6B', light: '#6E7A96' },
+            clay:    { DEFAULT: '#4666A0', soft: '#6B86BD' },
+            ink:     '#14213D',
+            olive:   '#3B4022',
+            wine:    '#5E1F22',
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans:  ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    html { scroll-behavior: smooth; }
+    body { background-color: #F4F1EA; }
+    ::-webkit-scrollbar { width: 9px; }
+    ::-webkit-scrollbar-track { background: #E8E3D6; }
+    ::-webkit-scrollbar-thumb { background: #2E4470; border-radius: 9px; }
+    .grain::before {
+      content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 1; opacity: .035;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    .tracking-luxe { letter-spacing: 0.28em; }
+  </style>
+
+  <!-- React + Framer Motion via ESM import map; JSX compiled by Babel as a module -->
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.3.1",
+      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react-dom": "https://esm.sh/react-dom@18.3.1?external=react",
+      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?external=react",
+      "framer-motion": "https://esm.sh/framer-motion@11.18.2?external=react,react-dom"
+    }
+  }
+  </script>
+  <script src="https://unpkg.com/@babel/standalone@7.26.4/babel.min.js"></script>
+</head>
+<body class="grain font-sans text-ink antialiased">
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module" data-presets="react">
+    import React, { useState, useMemo, useEffect } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { motion, AnimatePresence } from 'framer-motion';
+
+    /* ------------------------------------------------------------------ */
+    /*  Data                                                              */
+    /* ------------------------------------------------------------------ */
+    const PRICE = 25000;
+
+    const COLLECTIONS = [
+      {
+        id: 'mountains',
+        name: 'No Friends But The Mountains',
+        tagline: 'The founding statement. Identity worn without apology.',
+        color: '#1B2A4A',       // navy
+        accent: '#A9B8D6',
+      },
+      {
+        id: 'culture',
+        name: 'For The Culture',
+        tagline: 'Streetwear rooted in language, land and legacy.',
+        color: '#3B4022',       // dark olive green
+        accent: '#C2C79C',
+      },
+      {
+        id: 'romantics',
+        name: 'The Romantics',
+        tagline: 'Tenderness as rebellion. Love letters in cloth.',
+        color: '#5E1F22',       // dark red
+        accent: '#E0AFA8',
+      },
+    ];
+
+    const PRODUCTS = [
+      {
+        id: 'nfbtm-italic',
+        collection: 'mountains',
+        name: 'NFBTM Italic',
+        subtitle: 'Editorial italic wordmark tee',
+        variants: [
+          { label: 'White', swatch: '#F5F4F0', img: 'https://i.imgur.com/yV4sBeC.png' },
+          { label: 'Black', swatch: '#1A1714', img: 'https://i.imgur.com/843Ru4M.png' },
+        ],
+      },
+      {
+        id: 'nfbtm-cursive',
+        collection: 'mountains',
+        name: 'NFBTM Cursive',
+        subtitle: 'Hand-scripted cursive signature tee',
+        variants: [
+          { label: 'White', swatch: '#F5F4F0', img: 'https://i.imgur.com/CmWtjeg.png' },
+          { label: 'Black', swatch: '#1A1714', img: 'https://i.imgur.com/HJx8nvG.png' },
+        ],
+      },
+      {
+        id: 'shari-baban',
+        collection: 'culture',
+        name: 'Shari Baban',
+        subtitle: 'A tribute to the city, in two tones',
+        variants: [
+          { label: 'White', swatch: '#F5F4F0', img: 'https://i.imgur.com/UgaRs4C.jpeg' },
+          { label: 'Black', swatch: '#1A1714', img: 'https://i.imgur.com/GEsLEWS.jpeg' },
+        ],
+      },
+      {
+        id: 'city-of-culture',
+        collection: 'culture',
+        name: 'City Of Culture',
+        subtitle: 'Heritage graphic, dual colorway',
+        variants: [
+          { label: 'White', swatch: '#F5F4F0', img: 'https://i.imgur.com/Y90PuPw.png' },
+          { label: 'Black', swatch: '#1A1714', img: 'https://i.imgur.com/UHGm5CL.png' },
+        ],
+      },
+    ];
+
+    // City -> delivery fee map
+    const CITY_ZONES = [
+      { group: 'Kurdistan Region — 3,000 IQD', fee: 3000, cities: ['Sulaymaniyah', 'Erbil', 'Duhok'] },
+      { group: 'Central Iraq — 5,000 IQD', fee: 5000, cities: ['Baghdad', 'Kirkuk', 'Central Iraq (Other)'] },
+      { group: 'Southern Governorates — 7,000 IQD', fee: 7000, cities: ['Basra', 'Najaf', 'Karbala', 'Dhi Qar', 'Maysan', 'Muthanna', 'Diwaniyah', 'Southern Governorates (Other)'] },
+    ];
+    const CITY_FEE = {};
+    CITY_ZONES.forEach(z => z.cities.forEach(c => { CITY_FEE[c] = z.fee; }));
+
+    const SIZES = ['S', 'M', 'L', 'XL', 'XXL'];
+
+    /* ------------------------------------------------------------------ */
+    /*  Helpers                                                           */
+    /* ------------------------------------------------------------------ */
+    const iqd = (n) => new Intl.NumberFormat('en-US').format(Math.round(n)) + ' IQD';
+    const lineKey = (p, variant, size) => `${p.id}::${variant}::${size}`;
+
+    /* ------------------------------------------------------------------ */
+    /*  Header                                                            */
+    /* ------------------------------------------------------------------ */
+    function Header({ onNav, cartCount, onCart }) {
+      const [scrolled, setScrolled] = useState(false);
+      useEffect(() => {
+        const f = () => setScrolled(window.scrollY > 24);
+        window.addEventListener('scroll', f);
+        return () => window.removeEventListener('scroll', f);
+      }, []);
+      return (
+        <header
+          className={'fixed top-0 inset-x-0 z-40 transition-all duration-500 ' +
+            (scrolled ? 'bg-cream/85 backdrop-blur-md border-b border-earth/10 py-3' : 'bg-transparent py-5')}
+        >
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 flex items-center justify-between">
+            <button onClick={() => onNav('home')} className="flex flex-col items-start leading-none group">
+              <span className="font-serif text-2xl sm:text-[1.7rem] tracking-tight text-ink">NFBTM<span className="text-clay">™</span></span>
+              <span className="font-sans text-[9px] tracking-luxe uppercase text-earth-light mt-0.5">No Friends But The Mountains</span>
+            </button>
+            <nav className="hidden md:flex items-center gap-9 font-sans text-[12px] uppercase tracking-luxe text-earth-mid">
+              <button onClick={() => onNav('home')} className="hover:text-clay transition-colors">Home</button>
+              <button onClick={() => onNav('shop')} className="hover:text-clay transition-colors">Shop</button>
+              <button onClick={() => onNav('about')} className="hover:text-clay transition-colors">Heritage</button>
+            </nav>
+            <button onClick={onCart} className="relative flex items-center gap-2 font-sans text-[12px] uppercase tracking-luxe text-ink hover:text-clay transition-colors">
+              Cart
+              <span className="inline-flex items-center justify-center min-w-[20px] h-[20px] px-1 rounded-full bg-ink text-cream text-[11px] tracking-normal">{cartCount}</span>
+            </button>
+          </div>
+        </header>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Hero                                                              */
+    /* ------------------------------------------------------------------ */
+    function Hero({ onShop }) {
+      return (
+        <section className="relative min-h-[92vh] flex items-center justify-center px-5 pt-24 overflow-hidden">
+          <motion.div
+            aria-hidden
+            initial={{ scale: 1.08, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute inset-0 -z-10"
+            style={{ background: 'radial-gradient(120% 90% at 50% 0%, #E8E3D6 0%, #F4F1EA 45%, #D9D2C2 100%)' }}
+          />
+          <div className="text-center max-w-3xl">
+            <motion.p
+              initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2, duration: 0.8 }}
+              className="font-sans text-[11px] uppercase tracking-luxe text-clay mb-6">
+              Kurdish Heritage · Unique Designs
+            </motion.p>
+            <motion.h1
+              initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3, duration: 1 }}
+              className="font-serif text-5xl sm:text-7xl md:text-[5.4rem] leading-[0.98] text-ink">
+              No Friends<br /><span className="italic text-earth-mid">But The</span> Mountains
+            </motion.h1>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9 }}
+              className="font-sans text-[15px] leading-relaxed text-earth-mid max-w-xl mx-auto mt-7">
+              Garments carved from identity and altitude. Every piece a quiet declaration of where we come from — and what we refuse to forget.
+            </motion.p>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.65, duration: 0.9 }}
+              className="mt-10 flex items-center justify-center gap-4">
+              <button onClick={onShop}
+                className="font-sans text-[12px] uppercase tracking-luxe bg-ink text-cream px-9 py-4 hover:bg-earth transition-colors">
+                Explore The Collection
+              </button>
+            </motion.div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Product Card                                                      */
+    /* ------------------------------------------------------------------ */
+    function ProductCard({ product, onOpen }) {
+      const [hover, setHover] = useState(false);
+      const v = product.variants;
+      return (
+        <motion.div
+          initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }}
+          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+          onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
+          onClick={() => onOpen(product)}
+          className="group cursor-pointer">
+          <div className="relative aspect-[4/5] overflow-hidden bg-cream-soft border border-earth/10">
+            <AnimatePresence initial={false}>
+              <motion.img
+                key={hover ? 'b' : 'a'}
+                src={hover && v[1] ? v[1].img : v[0].img}
+                alt={product.name}
+                initial={{ opacity: 0, scale: 1.04 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+                transition={{ duration: 0.5 }}
+                className="absolute inset-0 w-full h-full object-contain p-6"
+                loading="lazy" />
+            </AnimatePresence>
+            <div className="absolute top-3 right-3 flex gap-1.5">
+              {v.map((c, i) => (
+                <span key={i} className="w-3.5 h-3.5 rounded-full border border-earth/25" style={{ background: c.swatch }} />
+              ))}
+            </div>
+          </div>
+          <div className="pt-4 flex items-start justify-between gap-3">
+            <div>
+              <h3 className="font-serif text-2xl leading-none text-ink group-hover:text-clay transition-colors">{product.name}</h3>
+              <p className="font-sans text-[12px] text-earth-light mt-1.5">{product.subtitle}</p>
+            </div>
+            <span className="font-sans text-[13px] text-earth-mid whitespace-nowrap mt-1">{iqd(PRICE)}</span>
+          </div>
+        </motion.div>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Collections Showcase — three tall colored panels                  */
+    /* ------------------------------------------------------------------ */
+    function CollectionsShowcase({ onSelect }) {
+      return (
+        <section className="max-w-6xl mx-auto px-5 sm:px-8 py-24">
+          <div className="text-center mb-12">
+            <p className="font-sans text-[11px] uppercase tracking-luxe text-clay mb-3">The Collections</p>
+            <h2 className="font-serif text-4xl sm:text-5xl text-ink">Three Worlds, One Mountain</h2>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+            {COLLECTIONS.map((col, i) => (
+              <motion.button
+                key={col.id}
+                onClick={() => onSelect(col.id)}
+                initial={{ opacity: 0, y: 40 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.7, delay: i * 0.12, ease: [0.22, 1, 0.36, 1] }}
+                whileHover={{ y: -8 }}
+                className="group relative flex flex-col justify-end overflow-hidden text-left aspect-[3/5] p-7"
+                style={{ backgroundColor: col.color }}>
+                <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500"
+                  style={{ background: `radial-gradient(120% 55% at 50% 0%, ${col.accent}33 0%, transparent 60%)` }} />
+                <span className="relative font-sans text-[10px] uppercase tracking-luxe mb-3" style={{ color: col.accent }}>
+                  Collection 0{i + 1}
+                </span>
+                <h3 className="relative font-serif text-3xl sm:text-[2rem] leading-[1.05] text-cream">{col.name}</h3>
+                <p className="relative font-sans text-[12px] leading-relaxed mt-3 text-cream/75">{col.tagline}</p>
+                <span className="relative font-sans text-[11px] uppercase tracking-luxe mt-6 inline-flex items-center gap-2 text-cream transition-all group-hover:gap-3">
+                  View Collection <span aria-hidden>→</span>
+                </span>
+              </motion.button>
+            ))}
+          </div>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Unity Quote — Masoud Barzani                                      */
+    /* ------------------------------------------------------------------ */
+    function UnityQuote() {
+      return (
+        <section className="bg-navy-deep py-28 px-5 sm:px-8">
+          <motion.figure
+            initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: '-80px' }}
+            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
+            className="max-w-3xl mx-auto text-center">
+            <span aria-hidden className="block font-serif text-6xl leading-none text-clay-soft mb-4">“</span>
+            <blockquote className="font-serif italic text-2xl sm:text-3xl md:text-[2.4rem] leading-snug text-cream">
+              If Kurds are united, they are strong. We don't need enemies or opponents; disunity weakens us and makes us lose opportunities.
+            </blockquote>
+            <figcaption className="font-sans text-[12px] uppercase tracking-luxe text-clay-soft mt-8">
+              — Masoud Barzani
+            </figcaption>
+          </motion.figure>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Shop                                                              */
+    /* ------------------------------------------------------------------ */
+    function Shop({ onOpen }) {
+      return (
+        <section id="shop" className="max-w-6xl mx-auto px-5 sm:px-8 pt-32 pb-24">
+          {COLLECTIONS.map((col) => {
+            const items = PRODUCTS.filter(p => p.collection === col.id);
+            return (
+              <div key={col.id} id={'col-' + col.id} className="mb-24 last:mb-0 scroll-mt-28">
+                <div className="mb-10 border-b border-earth/15 pb-6 flex items-start gap-4">
+                  <span className="mt-1.5 w-1.5 h-12 rounded-full flex-shrink-0" style={{ backgroundColor: col.color }} />
+                  <div>
+                    <p className="font-sans text-[11px] uppercase tracking-luxe text-clay mb-2">Collection</p>
+                    <h2 className="font-serif text-4xl sm:text-5xl text-ink">{col.name}</h2>
+                    <p className="font-sans text-[14px] text-earth-mid mt-2 max-w-xl">{col.tagline}</p>
+                  </div>
+                </div>
+                {items.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-14">
+                    {items.map(p => (
+                      <ProductCard key={p.id} product={p} onOpen={onOpen} />
+                    ))}
+                  </div>
+                ) : (
+                  <div className="border border-dashed border-earth/25 py-16 text-center">
+                    <p className="font-sans text-[13px] uppercase tracking-luxe text-earth-light">Pieces coming soon</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Product Detail Modal (color picker + add to cart)                 */
+    /* ------------------------------------------------------------------ */
+    function ProductModal({ product, onClose, onAdd }) {
+      const [vi, setVi] = useState(0);
+      const [size, setSize] = useState('M');
+      const [added, setAdded] = useState(false);
+      if (!product) return null;
+      const v = product.variants[vi];
+
+      const add = () => {
+        onAdd(product, vi, size);
+        setAdded(true);
+        setTimeout(() => setAdded(false), 1600);
+      };
+
+      return (
+        <AnimatePresence>
+          {product && (
+            <motion.div
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={onClose} />
+              <motion.div
+                initial={{ opacity: 0, y: 40, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 20, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="relative z-10 w-full max-w-4xl bg-cream max-h-[90vh] overflow-y-auto grid grid-cols-1 md:grid-cols-2">
+                <button onClick={onClose} className="absolute top-4 right-4 z-20 w-9 h-9 rounded-full bg-cream-soft border border-earth/15 flex items-center justify-center text-earth hover:bg-cream-deep transition-colors">✕</button>
+
+                <div className="relative bg-cream-soft aspect-square md:aspect-auto md:min-h-[520px] flex items-center justify-center">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={vi} src={v.img} alt={`${product.name} — ${v.label}`}
+                      initial={{ opacity: 0, scale: 1.03 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }}
+                      transition={{ duration: 0.4 }}
+                      className="w-full h-full object-contain p-8" />
+                  </AnimatePresence>
+                </div>
+
+                <div className="p-8 sm:p-10 flex flex-col">
+                  <p className="font-sans text-[11px] uppercase tracking-luxe text-clay mb-3">
+                    {COLLECTIONS.find(c => c.id === product.collection).name}
+                  </p>
+                  <h2 className="font-serif text-4xl text-ink leading-none">{product.name}</h2>
+                  <p className="font-sans text-[13px] text-earth-light mt-2">{product.subtitle}</p>
+                  <p className="font-sans text-lg text-earth-mid mt-5">{iqd(PRICE)}</p>
+
+                  {/* Color picker */}
+                  <div className="mt-8">
+                    <p className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid mb-3">Color — {v.label}</p>
+                    <div className="flex gap-3">
+                      {product.variants.map((c, i) => (
+                        <button key={i} onClick={() => setVi(i)}
+                          className={'w-11 h-11 rounded-full flex items-center justify-center transition-all ' +
+                            (i === vi ? 'ring-2 ring-clay ring-offset-2 ring-offset-cream' : 'ring-1 ring-earth/20')}
+                          title={c.label}>
+                          <span className="w-8 h-8 rounded-full border border-earth/15" style={{ background: c.swatch }} />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Size */}
+                  <div className="mt-7">
+                    <p className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid mb-3">Size</p>
+                    <div className="flex flex-wrap gap-2">
+                      {SIZES.map(s => (
+                        <button key={s} onClick={() => setSize(s)}
+                          className={'min-w-[44px] h-11 px-3 font-sans text-[13px] border transition-colors ' +
+                            (s === size ? 'bg-ink text-cream border-ink' : 'border-earth/25 text-earth-mid hover:border-earth')}>
+                          {s}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="mt-auto pt-9">
+                    <button onClick={add}
+                      className="w-full font-sans text-[12px] uppercase tracking-luxe bg-ink text-cream py-4 hover:bg-earth transition-colors">
+                      {added ? 'Added to Cart ✓' : 'Add to Cart'}
+                    </button>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Cart Drawer                                                       */
+    /* ------------------------------------------------------------------ */
+    function CartDrawer({ open, onClose, items, onQty, onRemove, subtotal, onCheckout }) {
+      return (
+        <AnimatePresence>
+          {open && (
+            <>
+              <motion.div className="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} />
+              <motion.aside
+                className="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-cream flex flex-col"
+                initial={{ x: '100%' }} animate={{ x: 0 }} exit={{ x: '100%' }}
+                transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}>
+                <div className="flex items-center justify-between px-6 py-5 border-b border-earth/15">
+                  <h3 className="font-serif text-2xl text-ink">Your Cart</h3>
+                  <button onClick={onClose} className="text-earth hover:text-clay text-xl">✕</button>
+                </div>
+
+                <div className="flex-1 overflow-y-auto px-6 py-4">
+                  {items.length === 0 ? (
+                    <p className="font-sans text-[14px] text-earth-light text-center mt-16">Your cart is empty.</p>
+                  ) : items.map(it => (
+                    <div key={it.key} className="flex gap-4 py-4 border-b border-earth/10">
+                      <div className="w-20 h-24 bg-cream-soft border border-earth/10 flex-shrink-0">
+                        <img src={it.img} alt={it.name} className="w-full h-full object-contain p-1.5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex justify-between gap-2">
+                          <h4 className="font-serif text-lg text-ink leading-tight">{it.name}</h4>
+                          <button onClick={() => onRemove(it.key)} className="text-earth-light hover:text-clay text-sm">Remove</button>
+                        </div>
+                        <p className="font-sans text-[11px] uppercase tracking-wide text-earth-light mt-0.5">{it.variant} · {it.size}</p>
+                        <div className="flex items-center justify-between mt-3">
+                          <div className="flex items-center border border-earth/20">
+                            <button onClick={() => onQty(it.key, -1)} className="w-8 h-8 text-earth hover:bg-cream-soft">−</button>
+                            <span className="w-8 text-center font-sans text-[13px]">{it.qty}</span>
+                            <button onClick={() => onQty(it.key, 1)} className="w-8 h-8 text-earth hover:bg-cream-soft">+</button>
+                          </div>
+                          <span className="font-sans text-[13px] text-earth-mid">{iqd(it.price * it.qty)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {items.length > 0 && (
+                  <div className="px-6 py-5 border-t border-earth/15">
+                    <div className="flex justify-between font-sans text-[14px] mb-4">
+                      <span className="text-earth-mid">Item Subtotal</span>
+                      <span className="text-ink font-medium">{iqd(subtotal)}</span>
+                    </div>
+                    <button onClick={onCheckout}
+                      className="w-full font-sans text-[12px] uppercase tracking-luxe bg-ink text-cream py-4 hover:bg-earth transition-colors">
+                      Proceed to Checkout
+                    </button>
+                  </div>
+                )}
+              </motion.aside>
+            </>
+          )}
+        </AnimatePresence>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Checkout                                                          */
+    /* ------------------------------------------------------------------ */
+    function Checkout({ items, subtotal, onBack, onPlaced }) {
+      const [name, setName] = useState('');
+      const [phone, setPhone] = useState('');
+      const [email, setEmail] = useState('');
+      const [city, setCity] = useState('');
+      const [pay, setPay] = useState('cod'); // 'cod' | 'fib'
+      const [txid, setTxid] = useState('');
+      const [error, setError] = useState('');
+      const [sending, setSending] = useState(false);
+
+      const deliveryFee = city ? (CITY_FEE[city] || 0) : 0;
+      const total = subtotal + deliveryFee;
+      const fibDeposit = subtotal * 0.5;
+      const fibRemaining = (subtotal - fibDeposit) + deliveryFee;
+
+      const submit = async () => {
+        if (!name.trim()) return setError('Please enter your full name.');
+        if (!phone.trim()) return setError('Please enter your phone number.');
+        if (!email.trim()) return setError('Please enter your email address.');
+        if (!city) return setError('Please select your governorate / city.');
+        if (pay === 'fib' && !txid.trim()) return setError('Please paste your FIB Transaction ID to confirm payment.');
+        setError('');
+        setSending(true);
+
+        const form = {
+          name: name.trim(),
+          phone: phone.trim(),
+          email: email.trim(),
+          payment: pay === 'fib' ? 'FIB' : 'Cash on Delivery',
+        };
+        const selectedGov = { l: city };
+        const grandTotal = total;
+        const itemSummary = items.map(it => `${it.name} x${it.qty} - ${it.variant}/${it.size}`).join('\n');
+
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              access_key: '251e104c-6fa2-497a-8686-870fbdac6304',
+              name: form.name,
+              phone: form.phone,
+              email: form.email,
+              city: selectedGov.l,
+              payment: form.payment,
+              total: grandTotal + ' IQD',
+              message: itemSummary,
+            }),
+          });
+
+          if (!res.ok) throw new Error('Unable to submit order.');
+
+          onPlaced({
+            name: form.name, phone: form.phone, email: form.email, city, deliveryFee, subtotal, total, pay,
+            txid: pay === 'fib' ? txid : null,
+            fibDeposit, fibRemaining,
+          });
+        } catch (err) {
+          setError('Something went wrong while placing your order. Please try again.');
+        } finally {
+          setSending(false);
+        }
+      };
+
+      const field = 'w-full bg-cream-soft border border-earth/20 px-4 py-3 font-sans text-[14px] text-ink focus:outline-none focus:border-clay transition-colors';
+
+      return (
+        <section className="max-w-5xl mx-auto px-5 sm:px-8 pt-32 pb-24">
+          <button onClick={onBack} className="font-sans text-[12px] uppercase tracking-luxe text-earth-mid hover:text-clay mb-6">← Continue Shopping</button>
+          <h1 className="font-serif text-5xl text-ink mb-2">Checkout</h1>
+          <p className="font-sans text-[14px] text-earth-mid mb-10">Local Iraqi delivery · Cash on Delivery or FIB transfer.</p>
+
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
+            {/* Left: details + payment */}
+            <div className="lg:col-span-3 space-y-8">
+              <div>
+                <h2 className="font-serif text-2xl text-ink mb-4">Delivery Details</h2>
+                <div className="space-y-3">
+                  <div>
+                    <label className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid">Full Name</label>
+                    <input value={name} onChange={e => setName(e.target.value)} className={field + ' mt-1.5'} placeholder="Your full name" />
+                  </div>
+                  <div>
+                    <label className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid">Phone Number</label>
+                    <input value={phone} onChange={e => setPhone(e.target.value)} className={field + ' mt-1.5'} placeholder="0770 000 0000" inputMode="tel" />
+                  </div>
+                  <div>
+                    <label className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid">Email Address</label>
+                    <input type="email" value={email} onChange={e => setEmail(e.target.value)} className={field + ' mt-1.5'} placeholder="you@email.com" />
+                  </div>
+                  <div>
+                    <label className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid">Governorate / City</label>
+                    <select value={city} onChange={e => setCity(e.target.value)} className={field + ' mt-1.5 appearance-none'}>
+                      <option value="">Select your city…</option>
+                      {CITY_ZONES.map(z => (
+                        <optgroup key={z.group} label={z.group}>
+                          {z.cities.map(c => <option key={c} value={c}>{c}</option>)}
+                        </optgroup>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment method */}
+              <div>
+                <h2 className="font-serif text-2xl text-ink mb-4">Payment Method</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <button onClick={() => setPay('cod')}
+                    className={'py-4 font-sans text-[12px] uppercase tracking-luxe border transition-colors ' +
+                      (pay === 'cod' ? 'bg-ink text-cream border-ink' : 'border-earth/25 text-earth-mid hover:border-earth')}>
+                    Cash on Delivery
+                  </button>
+                  <button onClick={() => setPay('fib')}
+                    className={'py-4 font-sans text-[12px] uppercase tracking-luxe border transition-colors ' +
+                      (pay === 'fib' ? 'bg-ink text-cream border-ink' : 'border-earth/25 text-earth-mid hover:border-earth')}>
+                    Pay with FIB
+                  </button>
+                </div>
+
+                <AnimatePresence mode="wait">
+                  {pay === 'cod' ? (
+                    <motion.div key="cod" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                      className="mt-5 bg-cream-soft border border-earth/15 p-5">
+                      <p className="font-sans text-[14px] text-earth-mid leading-relaxed">
+                        The full total of <span className="font-semibold text-ink">{iqd(total)}</span> is due in <span className="font-semibold text-ink">cash upon arrival</span>. No advance payment required.
+                      </p>
+                    </motion.div>
+                  ) : (
+                    <motion.div key="fib" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
+                      className="mt-5 bg-cream-soft border border-earth/15 p-5 space-y-4">
+                      <div className="space-y-1.5 font-sans text-[14px]">
+                        <div className="flex justify-between">
+                          <span className="text-earth-mid">FIB Deposit Required (50% of Items)</span>
+                          <span className="font-semibold text-ink">{iqd(fibDeposit)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-earth-mid">Remaining Balance + Delivery Fee Due on Delivery</span>
+                          <span className="font-semibold text-ink">{iqd(fibRemaining)}</span>
+                        </div>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row gap-4 pt-2">
+                        {/* QR placeholder */}
+                        <div className="flex-shrink-0">
+                          <div className="w-32 h-32 bg-cream border-2 border-dashed border-earth/30 flex flex-col items-center justify-center text-center">
+                            <span className="font-sans text-[10px] uppercase tracking-wide text-earth-light px-2">FIB Merchant<br/>QR Code</span>
+                          </div>
+                          <p className="font-sans text-[10px] text-earth-light text-center mt-1.5">Scan to pay deposit</p>
+                        </div>
+                        {/* Tx ID */}
+                        <div className="flex-1">
+                          <label className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid">FIB Transaction ID <span className="text-clay">*</span></label>
+                          <input value={txid} onChange={e => setTxid(e.target.value)} className={field + ' mt-1.5'} placeholder="Paste your FIB transaction ID" />
+                          <p className="font-sans text-[11px] text-earth-light mt-2 leading-relaxed">After paying the {iqd(fibDeposit)} deposit, paste the transaction ID here to confirm your order.</p>
+                        </div>
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Right: live receipt */}
+            <div className="lg:col-span-2">
+              <div className="bg-cream-soft border border-earth/15 p-6 sticky top-28">
+                <h2 className="font-serif text-2xl text-ink mb-5">Order Receipt</h2>
+                <div className="space-y-3 max-h-44 overflow-y-auto mb-5 pr-1">
+                  {items.map(it => (
+                    <div key={it.key} className="flex justify-between font-sans text-[13px]">
+                      <span className="text-earth-mid">{it.name} <span className="text-earth-light">×{it.qty} · {it.variant}/{it.size}</span></span>
+                      <span className="text-ink whitespace-nowrap ml-2">{iqd(it.price * it.qty)}</span>
+                    </div>
+                  ))}
+                </div>
+                <div className="border-t border-earth/15 pt-4 space-y-2.5 font-sans text-[14px]">
+                  <div className="flex justify-between">
+                    <span className="text-earth-mid">Item Subtotal</span>
+                    <span className="text-ink">{iqd(subtotal)}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-earth-mid">Delivery Fee</span>
+                    <span className="text-ink">{city ? iqd(deliveryFee) : '—'}</span>
+                  </div>
+                  <div className="flex justify-between border-t border-earth/15 pt-3 mt-1">
+                    <span className="font-serif text-xl text-ink">Total Cost</span>
+                    <span className="font-serif text-xl text-ink">{iqd(total)}</span>
+                  </div>
+                </div>
+
+                {error && <p className="font-sans text-[12px] text-clay mt-4">{error}</p>}
+
+                <button onClick={submit} disabled={sending}
+                  className="w-full mt-6 font-sans text-[12px] uppercase tracking-luxe bg-ink text-cream py-4 hover:bg-earth transition-colors disabled:opacity-60">
+                  {sending ? 'Placing Order…' : (pay === 'fib' ? 'Confirm FIB Order' : 'Place Order')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Confirmation                                                      */
+    /* ------------------------------------------------------------------ */
+    function Confirmation({ order, onHome }) {
+      return (
+        <section className="max-w-2xl mx-auto px-5 pt-40 pb-24 text-center">
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+            className="w-16 h-16 mx-auto rounded-full bg-ink text-cream flex items-center justify-center text-2xl mb-7">✓</motion.div>
+          <h1 className="font-serif text-5xl text-ink">Order Confirmed</h1>
+          <p className="font-sans text-[15px] text-earth-mid mt-4 max-w-md mx-auto leading-relaxed">
+            Thank you, {order.name}. We'll contact you on {order.phone} to confirm delivery to {order.city}.
+          </p>
+          <div className="bg-cream-soft border border-earth/15 p-6 mt-9 text-left font-sans text-[14px] space-y-2.5">
+            <div className="flex justify-between"><span className="text-earth-mid">Item Subtotal</span><span className="text-ink">{iqd(order.subtotal)}</span></div>
+            <div className="flex justify-between"><span className="text-earth-mid">Delivery Fee</span><span className="text-ink">{iqd(order.deliveryFee)}</span></div>
+            <div className="flex justify-between border-t border-earth/15 pt-2.5"><span className="font-serif text-lg text-ink">Total Cost</span><span className="font-serif text-lg text-ink">{iqd(order.total)}</span></div>
+            {order.pay === 'fib' ? (
+              <div className="border-t border-earth/15 pt-3 mt-1 space-y-2">
+                <div className="flex justify-between"><span className="text-earth-mid">FIB Deposit Paid (50% of Items)</span><span className="text-ink">{iqd(order.fibDeposit)}</span></div>
+                <div className="flex justify-between"><span className="text-earth-mid">Due on Delivery</span><span className="text-ink">{iqd(order.fibRemaining)}</span></div>
+                <div className="flex justify-between"><span className="text-earth-mid">FIB Transaction ID</span><span className="text-ink break-all ml-2">{order.txid}</span></div>
+              </div>
+            ) : (
+              <div className="border-t border-earth/15 pt-3 mt-1">
+                <p className="text-earth-mid">Payment: <span className="text-ink font-medium">Cash on Delivery</span> — {iqd(order.total)} due on arrival.</p>
+              </div>
+            )}
+          </div>
+          <button onClick={onHome} className="mt-9 font-sans text-[12px] uppercase tracking-luxe bg-ink text-cream px-9 py-4 hover:bg-earth transition-colors">
+            Back to Home
+          </button>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  About / Heritage                                                  */
+    /* ------------------------------------------------------------------ */
+    function About() {
+      return (
+        <section id="about" className="max-w-3xl mx-auto px-5 pt-36 pb-24">
+          <p className="font-sans text-[11px] uppercase tracking-luxe text-clay mb-5">Heritage</p>
+          <h1 className="font-serif text-5xl sm:text-6xl text-ink leading-tight">A proverb, worn as armor.</h1>
+          <div className="font-sans text-[15px] text-earth-mid leading-relaxed space-y-5 mt-8">
+            <p>"No friends but the mountains" is the oldest truth the Kurdish people carry — a line of endurance, of self-reliance, of belonging to the land when the world offered nothing else.</p>
+            <p>NFBTM™ translates that truth into cloth. Each garment is minimal by intention: deep earthy tones, editorial type, and the quiet confidence of identity that needs no explanation.</p>
+            <p>Designed for the diaspora and the homeland alike — printed, shipped, and worn for the culture.</p>
+          </div>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Newsletter — "Stay Close" (Web3Forms)                             */
+    /* ------------------------------------------------------------------ */
+    function Newsletter() {
+      const [email, setEmail] = useState('');
+      const [status, setStatus] = useState('idle'); // idle | sending | done | error
+
+      const submit = async (e) => {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setStatus('sending');
+        try {
+          const res = await fetch('https://api.web3forms.com/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              access_key: '3e92e53f-80cf-402f-96a1-9f067221046a',
+              subject: 'New Newsletter Subscriber',
+              email: email.trim(),
+            }),
+          });
+          if (!res.ok) throw new Error('bad status');
+          setEmail('');
+          setStatus('done');
+        } catch (err) {
+          setStatus('error');
+        }
+      };
+
+      return (
+        <section className="bg-navy text-cream">
+          <div className="max-w-3xl mx-auto px-5 sm:px-8 py-20 text-center">
+            <p className="font-sans text-[11px] uppercase tracking-luxe text-clay-soft mb-4">Stay Close</p>
+            <h2 className="font-serif text-4xl sm:text-5xl leading-tight text-cream">No friends but the mountains — and you.</h2>
+            <p className="font-sans text-[14px] text-cream/70 mt-4 max-w-md mx-auto leading-relaxed">
+              Drops, restocks and stories from the homeland. Enter your email to stay updated with our news.
+            </p>
+
+            {status === 'done' ? (
+              <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }}
+                className="font-sans text-[15px] text-cream mt-8">
+                You're on the list. Welcome to the mountains. ✓
+              </motion.p>
+            ) : (
+              <form onSubmit={submit} className="mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+                <input type="hidden" name="subject" value="New Newsletter Subscriber" />
+                <input
+                  type="email" name="email" required value={email} onChange={e => setEmail(e.target.value)}
+                  placeholder="you@email.com"
+                  className="flex-1 bg-cream/10 border border-cream/25 px-4 py-3.5 font-sans text-[14px] text-cream placeholder-cream/40 focus:outline-none focus:border-cream/60 transition-colors" />
+                <button type="submit" disabled={status === 'sending'}
+                  className="font-sans text-[12px] uppercase tracking-luxe bg-cream text-navy px-7 py-3.5 hover:bg-cream-soft transition-colors disabled:opacity-60 whitespace-nowrap">
+                  {status === 'sending' ? 'Joining…' : 'Keep Me Updated'}
+                </button>
+              </form>
+            )}
+            {status === 'error' && (
+              <p className="font-sans text-[12px] text-clay-soft mt-3">Something went wrong. Please try again.</p>
+            )}
+          </div>
+        </section>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  Footer                                                            */
+    /* ------------------------------------------------------------------ */
+    function Footer({ onNav }) {
+      return (
+        <footer className="border-t border-earth/15 bg-cream-soft">
+          <div className="max-w-6xl mx-auto px-5 sm:px-8 py-14 grid grid-cols-1 sm:grid-cols-3 gap-10">
+            <div>
+              <span className="font-serif text-2xl text-ink">NFBTM<span className="text-clay">™</span></span>
+              <p className="font-sans text-[12px] text-earth-light mt-3 max-w-xs leading-relaxed">No Friends But The Mountains — Kurdish heritage streetwear.</p>
+            </div>
+            <div>
+              <p className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid mb-4">Explore</p>
+              <ul className="space-y-2 font-sans text-[13px] text-earth-light">
+                <li><button onClick={() => onNav('shop')} className="hover:text-clay">Shop</button></li>
+                <li><button onClick={() => onNav('about')} className="hover:text-clay">Heritage</button></li>
+                <li><button onClick={() => onNav('home')} className="hover:text-clay">Home</button></li>
+              </ul>
+            </div>
+            <div>
+              <p className="font-sans text-[11px] uppercase tracking-luxe text-earth-mid mb-4">Delivery</p>
+              <p className="font-sans text-[13px] text-earth-light leading-relaxed">Local Iraqi delivery to every governorate. Cash on Delivery & FIB transfer supported.</p>
+            </div>
+          </div>
+          <div className="border-t border-earth/10 py-5 text-center font-sans text-[11px] text-earth-light">
+            © {2026} NFBTM™ · No Friends But The Mountains
+          </div>
+        </footer>
+      );
+    }
+
+    /* ------------------------------------------------------------------ */
+    /*  App                                                               */
+    /* ------------------------------------------------------------------ */
+    function App() {
+      const [page, setPage] = useState('home'); // home | shop | about | checkout | confirmed
+      const [cart, setCart] = useState([]);
+      const [cartOpen, setCartOpen] = useState(false);
+      const [modal, setModal] = useState(null);
+      const [order, setOrder] = useState(null);
+
+      const subtotal = useMemo(() => cart.reduce((s, i) => s + i.price * i.qty, 0), [cart]);
+      const cartCount = useMemo(() => cart.reduce((s, i) => s + i.qty, 0), [cart]);
+
+      const nav = (p) => { setPage(p); setCartOpen(false); window.scrollTo({ top: 0 }); };
+
+      // Navigate to the shop and scroll to a specific collection.
+      const goCollection = (id) => {
+        setPage('shop'); setCartOpen(false);
+        setTimeout(() => {
+          const el = document.getElementById('col-' + id);
+          if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          else window.scrollTo({ top: 0 });
+        }, 140);
+      };
+
+      const addToCart = (product, vi, size) => {
+        const variant = product.variants[vi];
+        const key = lineKey(product, variant.label, size);
+        setCart(prev => {
+          const ex = prev.find(i => i.key === key);
+          if (ex) return prev.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i);
+          return [...prev, { key, id: product.id, name: product.name, variant: variant.label, size, img: variant.img, price: PRICE, qty: 1 }];
+        });
+      };
+      const changeQty = (key, d) => setCart(prev => prev.map(i => i.key === key ? { ...i, qty: Math.max(1, i.qty + d) } : i));
+      const removeItem = (key) => setCart(prev => prev.filter(i => i.key !== key));
+
+      const placeOrder = (o) => { setOrder(o); setCart([]); setPage('confirmed'); window.scrollTo({ top: 0 }); };
+
+      return (
+        <div className="relative min-h-screen flex flex-col">
+          <Header onNav={nav} cartCount={cartCount} onCart={() => setCartOpen(true)} />
+
+          <main className="flex-1">
+            <AnimatePresence mode="wait">
+              <motion.div key={page}
+                initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.35 }}>
+                {page === 'home' && (
+                  <>
+                    <Hero onShop={() => nav('shop')} />
+                    <CollectionsShowcase onSelect={goCollection} />
+                    <UnityQuote />
+                    <Shop onOpen={setModal} />
+                  </>
+                )}
+                {page === 'shop' && <Shop onOpen={setModal} />}
+                {page === 'about' && <About />}
+                {page === 'checkout' && (
+                  <Checkout items={cart} subtotal={subtotal} onBack={() => nav('shop')} onPlaced={placeOrder} />
+                )}
+                {page === 'confirmed' && order && <Confirmation order={order} onHome={() => nav('home')} />}
+              </motion.div>
+            </AnimatePresence>
+          </main>
+
+          {page !== 'checkout' && page !== 'confirmed' && <Newsletter />}
+          {page !== 'checkout' && page !== 'confirmed' && <Footer onNav={nav} />}
+
+          <CartDrawer
+            open={cartOpen} onClose={() => setCartOpen(false)}
+            items={cart} onQty={changeQty} onRemove={removeItem}
+            subtotal={subtotal}
+            onCheckout={() => { setCartOpen(false); nav('checkout'); }} />
+
+          <ProductModal product={modal} onClose={() => setModal(null)} onAdd={addToCart} />
+        </div>
+      );
+    }
+
+    createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+# Self-contained static site — the entire app lives in public/index.html
+# (React, Tailwind and Framer Motion are loaded inline via CDN). No build step.
+[build]
+  publish = "public"
+  command = ""
+
+[dev]
+  publish = "public"
+  port = 8888

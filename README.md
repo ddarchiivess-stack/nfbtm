@@ -4,7 +4,7 @@ A Kurdish heritage streetwear brand storefront built with TanStack Start and Rea
 
 ## About
 
-NFBTM™ (No Friends But The Mountains) is a concept e-commerce site celebrating Kurdish cultural heritage through modern streetwear. The site features three collections — the founding mountain collection, a romantics collection inspired by Kurdish love poetry, and a culture collection drawing from 20th-century resistance poster art.
+NFBTM™ (No Friends But The Mountains) is a concept e-commerce site celebrating Kurdish cultural heritage through modern streetwear. The site features three collections — the founding mountain collection, a romantics collection inspired by Kurdish love poetry, and a culture collection drawing from 20th-century resistance poster art. We embrace Kurdaiati in modern, contemporary fashion.
 
 ## Key Technologies
 
@@ -24,7 +24,6 @@ NFBTM™ (No Friends But The Mountains) is a concept e-commerce site celebrating
 - Newsletter signup in footer
 
 ## Running Locally
-
 ```bash
 npm install
 npm run dev
